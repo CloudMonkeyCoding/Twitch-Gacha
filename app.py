@@ -12,6 +12,7 @@ import asyncio
 import hmac
 import urllib.request
 from pathlib import Path
+import PIL
 
 from websockets.asyncio.server import serve
 
@@ -413,7 +414,10 @@ async def reset_database(interaction: discord.Interaction):
 )
 @commands.has_permissions(administrator=True)
 async def check_inventory(interaction: discord.Interaction, twitch: str):
-    query = run_query(f"SELECT * FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID WHERE u.Twitch_ID = {twitch}")
+    query = run_query(f"SELECT * FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item WHERE u.Twitch_ID = {twitch}")
+    
+    
+    
     await interaction.response.send_message(query)
 
 def validate_token():
@@ -618,7 +622,7 @@ async def main():
     main_loop = asyncio.get_running_loop()
 
     async with bot:
-        async with serve(handle_obs, "0.0.0.0", 25447):
+        async with serve(handle_obs, "0.0.0.0", 8103):
             print("WebSocket server started!")
 
             twitch_thread = threading.Thread(

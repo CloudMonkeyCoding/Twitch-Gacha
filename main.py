@@ -14,8 +14,7 @@ TEXT_GROUP_SOURCE = "Gacha Text"
 TEXT_SOURCES = ["G Text 1", "G Text 2", "G Text 3", "G Text 4", "G Text 5"]
 IMAGE_SOURCES = ["G Image 1", "G Image 2", "G Image 3", "G Image 4", "G Image 5"]
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
-load_dotenv(override=True)
+load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
 WS_URL = os.getenv("OBS_WS_URL", "ws://127.0.0.1:8765")
 WS_SECRET = os.getenv("WS_SECRET")
 
