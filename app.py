@@ -12,7 +12,6 @@ import asyncio
 import hmac
 import urllib.request
 from pathlib import Path
-import PIL
 
 from websockets.asyncio.server import serve
 
