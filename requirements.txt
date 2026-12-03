@@ -1,4 +1,4 @@
 discord.py
 websocket-client
-websockets
+websockets>=13.0
 python-dotenv
