@@ -11,7 +11,7 @@ import json
 import asyncio
 import hmac
 import urllib.request
-import PIL
+from PIL import Image
 from pathlib import Path
 
 from websockets.asyncio.server import serve
@@ -415,10 +415,48 @@ async def reset_database(interaction: discord.Interaction):
 @commands.has_permissions(administrator=True)
 async def check_inventory(interaction: discord.Interaction, twitch: str):
     try:
-        query = run_query(f"SELECT g.Name FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID WHERE u.Twitch_ID = {twitch}")
-        # query = run_query ("SELECT * FROM Inventory_Item")
-        print(query)
-        await interaction.response.send_message(query)
+        query = run_query(f"""SELECT g.Name, i.Quantity, g.Image_Path
+                FROM Inventory_Item as i 
+                JOIN User as u ON i.User_ID = u.User_ID 
+                JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
+                WHERE u.Twitch_ID = {twitch}""")
+        
+        names = [row[0] for row in query]
+        quantities = [row[1] for row in query]
+        images = [row[2] for row in query]
+        
+        canvas = Image.new("RGBA", (1080, 1080))
+        folder = Path(__file__).resolve().parent
+        gacha_folder = folder / "Gacha Drops"
+        background = Image.open("background.png").convert("RGBA")
+        canvas.alpha_composite(background, dest=(0, 0))
+
+        x = 0
+        y = 0
+        i = 0
+
+        while x < 3: 
+            while y < 3:
+                while i < len(names):
+                    image = Image.open(gacha_folder / images[i]).convert("RGBA")
+                    image = image.resize((300, 300), Image.Resampling.LANCZOS)
+                    canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
+                    y += 1
+                    i += 1
+            y = 0
+            x += 1
+        
+        # THIS CODE NEEDS FIXINGSDDLKSJGFKLDSJGKLJKSLGJNHKSDGHJLHJDF
+        
+        result = canvas.save(folder / "result.png")
+        
+        embed = discord.Embed(title="Your Gacha Inventory")
+        embed.set_image(url="attachment://inventory.png")
+        
+        await interaction.response.send_message(
+                embed=embed,
+                file=result
+            )
     except Exception as e:
         await interaction.response.send_message(e)
 
