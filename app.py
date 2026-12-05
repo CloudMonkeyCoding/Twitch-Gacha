@@ -443,6 +443,9 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                     canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
                     y += 1
                     i += 1
+                    print(f"i + {i}")
+                    print(f"y + {y}")
+            print(f"x + {x}")
             y = 0
             x += 1
         print("1 finished")
