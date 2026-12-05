@@ -438,6 +438,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         while x < 3: 
             while y < 3:
                 while i < len(names):
+                    print(f"{names} ++++++ {images}")
                     image = Image.open(gacha_folder / images[i]).convert("RGBA")
                     image = image.resize((300, 300), Image.Resampling.LANCZOS)
                     canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
