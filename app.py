@@ -434,7 +434,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         x = 0
         y = 0
         i = 0
-
+        print("0 finished")
         while x < 3: 
             while y < 3:
                 while i < len(names):
@@ -445,13 +445,13 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                     i += 1
             y = 0
             x += 1
-        
+        print("1 finished")
         # THIS CODE NEEDS FIXINGSDDLKSJGFKLDSJGKLJKSLGJNHKSDGHJLHJDF
         
         result = canvas.save(folder / "result.png")
         
         embed = discord.Embed(title="Your Gacha Inventory")
-        embed.set_image(url="attachment://inventory.png")
+        embed.set_image(result)
         
         await interaction.response.send_message(
                 embed=embed,
