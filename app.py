@@ -460,7 +460,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         
         await interaction.response.send_message(
                 embed=embed,
-                file=result
+                file=file
             )
     except Exception as e:
         await interaction.response.send_message(e)
