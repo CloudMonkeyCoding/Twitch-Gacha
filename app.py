@@ -415,8 +415,8 @@ async def reset_database(interaction: discord.Interaction):
 @commands.has_permissions(administrator=True)
 async def check_inventory(interaction: discord.Interaction, twitch: str):
     try:
-        # query = run_query(f"SELECT g.Name FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item as g WHERE u.Twitch_ID = {twitch}")
-        query = run_query ("SELECT * FROM Inventory_Item")
+        query = run_query(f"SELECT g.Name FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID WHERE u.Twitch_ID = {twitch}")
+        # query = run_query ("SELECT * FROM Inventory_Item")
         print(query)
         await interaction.response.send_message(query)
     except Exception as e:
