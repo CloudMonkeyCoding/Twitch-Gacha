@@ -437,7 +437,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         print("0 finished")
         while x < 3: 
             while y < 3:
-                while i < len(names):
+                # while i < len(names):
                     print(f"{names} ++++++ {images}")
                     image = Image.open(gacha_folder / images[i]).convert("RGBA")
                     image = image.resize((300, 300), Image.Resampling.LANCZOS)
@@ -445,7 +445,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                     i += 1
                     print(f"i + {i}")
                     print(f"y + {y}")
-                y += 1
+                    y += 1
             print(f"x + {x}")
             y = 0
             x += 1
