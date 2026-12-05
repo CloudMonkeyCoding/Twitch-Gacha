@@ -453,8 +453,10 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         
         result = canvas.save(folder / "result.png")
         
+        file = discord.File(folder / "result.png", filename="result.png")
+        
         embed = discord.Embed(title="Your Gacha Inventory")
-        embed.set_image(result)
+        embed.set_image(url="attachment://result.png")
         
         await interaction.response.send_message(
                 embed=embed,
