@@ -11,6 +11,7 @@ import json
 import asyncio
 import hmac
 import urllib.request
+import PIL
 from pathlib import Path
 
 from websockets.asyncio.server import serve
@@ -413,11 +414,11 @@ async def reset_database(interaction: discord.Interaction):
 )
 @commands.has_permissions(administrator=True)
 async def check_inventory(interaction: discord.Interaction, twitch: str):
-    query = run_query(f"SELECT * FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item WHERE u.Twitch_ID = {twitch}")
-    
-    
-    
-    await interaction.response.send_message(query)
+    try:
+        query = run_query(f"SELECT * FROM Inventory_Item as i JOIN User as u ON i.User_ID = u.User_ID JOIN Gacha_Item WHERE u.Twitch_ID = {twitch}")
+        await interaction.response.send_message(query)
+    except Exception as e:
+        await interaction.response.send_message(e)
 
 def validate_token():
     request = urllib.request.Request(
