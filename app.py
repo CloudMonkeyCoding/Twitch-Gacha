@@ -11,7 +11,7 @@ import json
 import asyncio
 import hmac
 import urllib.request
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 
 from websockets.asyncio.server import serve
@@ -426,6 +426,9 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         images = [row[2] for row in query]
         
         canvas = Image.new("RGBA", (1080, 1080))
+        draw = ImageDraw.Draw(canvas)
+        
+        
         folder = Path(__file__).resolve().parent
         gacha_folder = folder / "Gacha Drops"
         background = Image.open("background.png").convert("RGBA")
@@ -435,6 +438,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         y = 0
         i = 0
         print("0 finished")
+        # THIS WHOLE THING NEEDS FIXING
         while x < 3: 
             while y < 3:
                 # while i < len(names):
@@ -442,6 +446,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                     image = Image.open(gacha_folder / images[i]).convert("RGBA")
                     image = image.resize((300, 300), Image.Resampling.LANCZOS)
                     canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
+                    draw.text((195 + (y * 345), 195 + (x * 345)), "Hello, Pillow!", fill=(255, 255, 255), font=ImageFont.truetype("arial.ttf", size=35), anchor="mm")
                     i += 1
                     print(f"i + {i}")
                     print(f"y + {y}")
@@ -449,10 +454,8 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
             print(f"x + {x}")
             y = 0
             x += 1
-        print("1 finished")
-        # THIS CODE NEEDS FIXINGSDDLKSJGFKLDSJGKLJKSLGJNHKSDGHJLHJDF
         
-        result = canvas.save(folder / "result.png")
+        canvas.save(folder / "result.png")
         
         file = discord.File(folder / "result.png", filename="result.png")
         
@@ -464,6 +467,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                 file=file
             )
     except Exception as e:
+        print(e)
         await interaction.response.send_message(e)
 
 def validate_token():
