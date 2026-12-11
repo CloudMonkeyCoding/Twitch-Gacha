@@ -402,15 +402,37 @@ async def view_pull_history(interaction: discord.Interaction, twitch: str):
 async def reset_database(interaction: discord.Interaction):
     try: 
         os.remove("gacha.db")
-        await interaction.response.send_message("Removed the OS, TEEHEE")
+        await interaction.response.send_message("Removed the DB, TEEHEE")
     except Exception as e:
         await interaction.response.send_message(e)
     
     initialize_database()
-    
+
+class InventoryView(discord.ui.View):
+    def __init__(self, pages, owner_id):
+        super().__init__(timeout=180)
+        self.page = 0
+        
+        self.pages = pages
+        self.page = 0
+        self.owner_id = owner_id
+
+    @discord.ui.button(label="Previous", style=discord.ButtonStyle.secondary)
+    async def previous(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.page > 0:
+            self.page -= 1
+
+        await interaction.response.edit_message(content=self.pages[self.page], view=self)
+
+    @discord.ui.button(label="Next", style=discord.ButtonStyle.primary)
+    async def next(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.page += 1
+
+        await interaction.response.edit_message(content=self.pages[self.page], view=self)
+
 @bot.tree.command(
     name="check_inventory",
-    description="RESET DATABASE! BIG BAD DANGEROUS COMMAND!!!!!"
+    description="Check inventory"
 )
 @commands.has_permissions(administrator=True)
 async def check_inventory(interaction: discord.Interaction, twitch: str):
@@ -430,41 +452,47 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         
         
         folder = Path(__file__).resolve().parent
+        inventory_folder = folder / "Inventory Images"
         gacha_folder = folder / "Gacha Drops"
         background = Image.open("background.png").convert("RGBA")
         canvas.alpha_composite(background, dest=(0, 0))
+        pages = []
 
         x = 0
         y = 0
         i = 0
+        p = 0
         print("0 finished")
         # THIS WHOLE THING NEEDS FIXING
-        while x < 3: 
-            while y < 3:
-                # while i < len(names):
-                    print(f"{names} ++++++ {images}")
+        
+        while i < len(names):
+            while x < 3 and i < len(names): 
+                while y < 3 and i < len(names): 
                     image = Image.open(gacha_folder / images[i]).convert("RGBA")
                     image = image.resize((300, 300), Image.Resampling.LANCZOS)
                     canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
                     draw.text((195 + (y * 345), 370 + (x * 345)), f"{names[i]} x{quantities[i]}", fill=(255, 255, 255), font=ImageFont.load_default(size=35), anchor="mm")
+                    
+                    y += 1  
                     i += 1
-                    print(f"i + {i}")
-                    print(f"y + {y}")
-                    y += 1
-            print(f"x + {x}")
-            y = 0
-            x += 1
+                y = 0
+                x += 1
+            file_name = folder / f"{interaction.id}_{p}.png"
+            canvas.save(file_name)
+            file = discord.File(file_name, filename=f"{interaction.id}_{p}.png")
+            pages.append(file)
+            x = 0
+            p += 1
         
-        canvas.save(folder / "result.png")
-        
-        file = discord.File(folder / "result.png", filename="result.png")
+        view = InventoryView(pages, interaction.user.id)
         
         embed = discord.Embed(title="Your Gacha Inventory")
         embed.set_image(url="attachment://result.png")
         
         await interaction.response.send_message(
                 embed=embed,
-                file=file
+                file=file,
+                view=view
             )
     except Exception as e:
         print(e)
