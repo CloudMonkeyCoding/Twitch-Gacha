@@ -475,7 +475,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str, sort_or
                 JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
                 JOIN Rarity as r ON g.Gacha_Item_ID = r.Weight 
                 WHERE u.Twitch_ID = {twitch}
-                ORDER BY r.Weight {"DESC" if sort_order == None else "ASC"}""")
+                ORDER BY r.Weight {"DESC" if sort_order == None or sort_order == "rarity_desc" else "ASC"}""")
         
         names = [row[0] for row in query]
         quantities = [row[1] for row in query]
