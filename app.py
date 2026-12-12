@@ -489,9 +489,9 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
                 y = 0
                 x += 1
             file_name = folder / f"{interaction.id}_{p}.png"
-            file = canvas.save(file_name)
-            result = discord.File(file_name, filename=f"{interaction.id}_{p}.png")
-            pages.append(file)
+            canvas.save(file_name)
+            file = discord.File(file_name, filename=f"{interaction.id}_{p}.png")
+            pages.append(file_name)
             x = 0
             p += 1
         
@@ -502,7 +502,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         
         await interaction.response.send_message(
                 embed=embed,
-                file=result,
+                file=file,
                 view=view
             )
     except Exception as e:
