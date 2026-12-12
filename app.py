@@ -447,15 +447,12 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         quantities = [row[1] for row in query]
         images = [row[2] for row in query]
         
-        canvas = Image.new("RGBA", (1080, 1080))
-        draw = ImageDraw.Draw(canvas)
-        
+
         
         folder = Path(__file__).resolve().parent
         inventory_folder = folder / "Inventory Images"
         gacha_folder = folder / "Gacha Drops"
-        background = Image.open("background.png").convert("RGBA")
-        canvas.alpha_composite(background, dest=(0, 0))
+
         pages = []
 
         x = 0
@@ -466,12 +463,16 @@ async def check_inventory(interaction: discord.Interaction, twitch: str):
         # THIS WHOLE THING NEEDS FIXING
         
         while i < len(names):
+            canvas = Image.new("RGBA", (1080, 1080))
+            draw = ImageDraw.Draw(canvas)
+            background = Image.open("background.png").convert("RGBA")
+            canvas.alpha_composite(background, dest=(0, 0))
             while x < 3 and i < len(names): 
                 while y < 3 and i < len(names): 
                     image = Image.open(gacha_folder / images[i]).convert("RGBA")
                     image = image.resize((300, 300), Image.Resampling.LANCZOS)
                     canvas.alpha_composite(image, dest=(45 + (y * 345), 45 + (x * 345)))
-                    draw.text((195 + (y * 345), 370 + (x * 345)), f"{names[i]} x{quantities[i]}", fill=(255, 255, 255), font=ImageFont.load_default(size=35), anchor="mm")
+                    draw.text((195 + (y * 345), 370 + (x * 345)), f"{names[i]}", fill=(255, 255, 255), font=ImageFont.load_default(size=35), anchor="mm")
                     
                     y += 1  
                     i += 1
