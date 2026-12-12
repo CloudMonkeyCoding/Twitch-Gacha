@@ -423,9 +423,16 @@ class InventoryView(discord.ui.View):
             self.page -= 1
 
         try: 
-            file = discord.File(self.pages[self.page])
+            file = discord.File(str(self.pages[self.page]), filename="inventory.png")
             
-            await interaction.response.edit_message(attachments=str(self.pages[self.page]), view=self)
+            embed = discord.Embed(title="Your Gacha Inventory")
+            embed.set_image(url="attachment://inventory.png")
+            
+            await interaction.response.edit_message(
+                embed=embed,
+                attachments=[file],
+                view=self
+            )
         except Exception as e:
             print(e)
 
@@ -434,9 +441,16 @@ class InventoryView(discord.ui.View):
     async def next(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.page += 1
         try: 
-            file = discord.File(self.pages[self.page])
+            file = discord.File(str(self.pages[self.page]), filename="inventory.png")
             
-            await interaction.response.edit_message(attachments=str(self.pages[self.page]), view=self)
+            embed = discord.Embed(title="Your Gacha Inventory")
+            embed.set_image(url="attachment://inventory.png")
+            
+            await interaction.response.edit_message(
+                embed=embed,
+                attachments=[file],
+                view=self
+            )
         except Exception as e:
             print(e)
 
