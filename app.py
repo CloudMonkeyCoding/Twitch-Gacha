@@ -473,7 +473,7 @@ async def check_inventory(interaction: discord.Interaction, twitch: str, sort_or
                 FROM Inventory_Item as i 
                 JOIN User as u ON i.User_ID = u.User_ID 
                 JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
-                JOIN Rarity as r ON i.Gacha_Item_ID = r.Weight 
+                JOIN Rarity as r ON g.Gacha_Item_ID = r.Weight 
                 WHERE u.Twitch_ID = {twitch}
                 ORDER BY r.Weight {"DESC" if sort_order == None else "ASC"}""")
         
