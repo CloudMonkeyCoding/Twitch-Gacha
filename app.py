@@ -422,17 +422,23 @@ class InventoryView(discord.ui.View):
         if self.page > 0:
             self.page -= 1
 
-        file = discord.File(self.pages[self.page])
+        try: 
+            file = discord.File(self.pages[self.page])
+            
+            await interaction.response.edit_message(attachments=[file], view=self)
+        except Exception as e:
+            print(e)
 
-        await interaction.response.edit_message(attachments=[file], view=self)
 
     @discord.ui.button(label="Next", style=discord.ButtonStyle.primary)
     async def next(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.page += 1
-
-        file = discord.File(self.pages[self.page])
-
-        await interaction.response.edit_message(attachments=[file], view=self)
+        try: 
+            file = discord.File(self.pages[self.page])
+            
+            await interaction.response.edit_message(attachments=[file], view=self)
+        except Exception as e:
+            print(e)
 
 @bot.tree.command(
     name="check_inventory",
