@@ -425,7 +425,7 @@ class InventoryView(discord.ui.View):
         try: 
             file = discord.File(self.pages[self.page])
             
-            await interaction.response.edit_message(attachments=[file], view=self)
+            await interaction.response.edit_message(file=file, view=self)
         except Exception as e:
             print(e)
 
@@ -436,7 +436,7 @@ class InventoryView(discord.ui.View):
         try: 
             file = discord.File(self.pages[self.page])
             
-            await interaction.response.edit_message(attachments=[file], view=self)
+            await interaction.response.edit_message(file=file, view=self)
         except Exception as e:
             print(e)
 
