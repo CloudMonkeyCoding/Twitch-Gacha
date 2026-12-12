@@ -1,4 +1,5 @@
 import discord
+from discord import app_commands
 from discord.ext import commands
 import os
 import sqlite3
@@ -439,7 +440,10 @@ class InventoryView(discord.ui.View):
 
     @discord.ui.button(label="Next", style=discord.ButtonStyle.primary)
     async def next(self, interaction: discord.Interaction, button: discord.ui.Button):
-        self.page += 1
+        if len(self.pages) - 1 >= self.page:
+            
+            self.page += 1
+            
         try: 
             file = discord.File(str(self.pages[self.page]), filename="inventory.png")
             
@@ -458,14 +462,20 @@ class InventoryView(discord.ui.View):
     name="check_inventory",
     description="Check inventory"
 )
+@app_commands.choices(sort_order=[
+    app_commands.Choice(name="Rarity (Highest to Lowest)", value="rarity_desc"),
+    app_commands.Choice(name="Rarity (Lowest to Highest)", value="rarity_asc"),
+])
 @commands.has_permissions(administrator=True)
-async def check_inventory(interaction: discord.Interaction, twitch: str):
+async def check_inventory(interaction: discord.Interaction, twitch: str, sort_order: app_commands.Choice[str] = None):
     try:
         query = run_query(f"""SELECT g.Name, i.Quantity, g.Image_Path
                 FROM Inventory_Item as i 
                 JOIN User as u ON i.User_ID = u.User_ID 
                 JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
-                WHERE u.Twitch_ID = {twitch}""")
+                JOIN Rarity as r ON i.Gacha_Item_ID = r.Weight 
+                WHERE u.Twitch_ID = {twitch}
+                ORDER BY r.Weight {"DESC" if sort_order == None else "ASC"}""")
         
         names = [row[0] for row in query]
         quantities = [row[1] for row in query]
