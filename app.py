@@ -173,7 +173,7 @@ def process_gacha_pull(twitch_user_id, redemption_id):
     user_id = create_user(twitch_user_id)
     
     try: 
-        conn.execute("""INSERT INTO Gacha_Pull VALUES (NULL, ?, ?, date('now'), ?)""", (user_id, gacha_id, redemption_id))
+        conn.execute("""INSERT INTO Gacha_Pull VALUES (NULL, ?, ?, datetime('now'), ?)""", (user_id, gacha_id, redemption_id))
         print("This worked yippee yippee yippee")
     except Exception as e:
         print(e)
