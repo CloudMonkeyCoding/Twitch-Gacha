@@ -481,7 +481,12 @@ async def check_inventory(interaction: discord.Interaction,
                 JOIN User as u ON i.User_ID = u.User_ID 
                 JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
                 JOIN Rarity as r ON g.Rarity_ID = r.Rarity_ID
-                JOIN Gacha_Pull as gp ON gp.Gacha_Item_ID = g.Gacha_Item_ID
+                LEFT JOIN (
+                    SELECT User_ID, Gacha_Item_ID, MAX(Date) AS Date
+                    FROM Gacha_Pull
+                    GROUP BY User_ID, Gacha_Item_ID
+                ) AS gp ON gp.User_ID = i.User_ID 
+                    AND gp.Gacha_Item_ID = i.Gacha_Item_ID
                 WHERE u.Twitch_ID = {twitch}
                 ORDER BY {"r.Weight" if sort == None or sort == "rarity" else "gp.Date"} 
                 {"DESC" if sort_order == None or sort_order == "descending" else "ASC"}""")
