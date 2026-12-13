@@ -462,20 +462,29 @@ class InventoryView(discord.ui.View):
     name="check_inventory",
     description="Check inventory"
 )
+@app_commands.choices(sort=[
+    app_commands.Choice(name="Rarity", value="rarity"),
+    app_commands.Choice(name="Acquisition Date", value="date"),
+])
 @app_commands.choices(sort_order=[
-    app_commands.Choice(name="Rarity (Highest to Lowest)", value="rarity_desc"),
-    app_commands.Choice(name="Rarity (Lowest to Highest)", value="rarity_asc"),
+    app_commands.Choice(name="Descending", value="descending"),
+    app_commands.Choice(name="Ascending", value="ascending"),
 ])
 @commands.has_permissions(administrator=True)
-async def check_inventory(interaction: discord.Interaction, twitch: str, sort_order: app_commands.Choice[str] = None):
+async def check_inventory(interaction: discord.Interaction, 
+        twitch: str, 
+        sort_order: app_commands.Choice[str] = None, 
+        sort: app_commands.Choice[str] = None):
     try:
         query = run_query(f"""SELECT g.Name, i.Quantity, g.Image_Path
                 FROM Inventory_Item as i 
                 JOIN User as u ON i.User_ID = u.User_ID 
                 JOIN Gacha_Item as g ON i.Gacha_Item_ID = g.Gacha_Item_ID 
                 JOIN Rarity as r ON g.Rarity_ID = r.Rarity_ID
+                JOIN Gacha_Pull as gp ON gp.Gacha_Item_ID = g.Gacha_Item_ID
                 WHERE u.Twitch_ID = {twitch}
-                ORDER BY r.Weight {"DESC" if sort_order == None or sort_order == "rarity_desc" else "ASC"}""")
+                ORDER BY {"r.Weight" if sort == None or sort == "rarity" else "gp.Date"} 
+                {"DESC" if sort_order == None or sort_order == "descending" else "ASC"}""")
         
         names = [row[0] for row in query]
         quantities = [row[1] for row in query]
