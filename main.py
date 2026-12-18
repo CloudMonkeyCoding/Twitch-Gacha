@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 OVERLAY_SCENE = "VTubing"
 IMAGE_GROUP_SOURCE = "Gacha Images"
 TEXT_GROUP_SOURCE = "Gacha Text"
-TEXT_SOURCES = ["G Text 1", "G Text 2", "G Text 3", "G Text 4", "G Text 5"]
+TEXT_SOURCES = ["G Text 1", "G Text 2", "G Text 3", "G Text 4", "G Text 5", "User Text"]
 IMAGE_SOURCES = ["G Image 1", "G Image 2", "G Image 3", "G Image 4", "G Image 5"]
 
 load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
@@ -20,13 +20,18 @@ WS_SECRET = os.getenv("WS_SECRET")
 
 # Thread communication
 events = queue.Queue()
+gacha_pulls = queue.Queue()
 stop_event = threading.Event()
 obs_socket = None
+
+gacha_cooldown = 5000 # milliseconds
+gacha_on_cooldown = False
 
 def script_description():
     return "This is a gacha thingy!"
 
 def set_popup_visible(visible):
+    events.put(("log", f"Overlay Scene: {OVERLAY_SCENE}"))
     scene_source = obs.obs_get_source_by_name(OVERLAY_SCENE)
     scene = obs.obs_scene_from_source(scene_source)
     item = obs.obs_scene_find_source(scene, IMAGE_GROUP_SOURCE)
@@ -65,12 +70,13 @@ def hide_gacha():
     obs.timer_remove(hide_gacha)
     set_popup_visible(False)
 
+#BAD BAD CODE, FIX LATER
 def show_gacha(username, data):
     
     set_popup_visible(True)
     
-    for i in range(len(IMAGE_SOURCES)):
-        print(f"{username} rolled the Gacha!")
+    change_text(5, f"{username} rolled the Gacha!")
+    for i in range(5):
         item = data["items"][i]
         change_text(i, f"{item}")
         
@@ -84,14 +90,64 @@ def show_gacha(username, data):
     obs.timer_remove(hide_gacha)
     obs.timer_add(hide_gacha, 5000)
     
-# def script_properties():
-#     props = obs.obs_properties_create()
+def script_properties():
+    ui = obs.obs_properties_create()
 
-#     obs.obs_properties_add_button(
-#         props, "test", "Test Gacha", test_gacha
-#     )
+    obs.obs_properties_add_text(
+        ui, "Overlay_Scene", "Overlay Scene", obs.OBS_TEXT_DEFAULT
+    )
 
-#     return props
+    obs.obs_properties_add_text(
+        ui, "Image_Group_Source", "Image Group Source", obs.OBS_TEXT_DEFAULT
+    )
+
+    obs.obs_properties_add_text(
+        ui, "Text_Group_Source", "Text Group Source", obs.OBS_TEXT_DEFAULT
+    )
+
+    obs.obs_properties_add_editable_list(
+        ui, "Text_Sources", "Text Sources",
+        obs.OBS_EDITABLE_LIST_TYPE_STRINGS, "", ""
+    )
+
+    obs.obs_properties_add_editable_list(
+        ui, "Image_Sources", "Image Sources",
+        obs.OBS_EDITABLE_LIST_TYPE_STRINGS, "", ""
+    )
+
+    return ui
+
+def script_update(settings):
+    global OVERLAY_SCENE, IMAGE_GROUP_SOURCE, TEXT_GROUP_SOURCE
+    global TEXT_SOURCES, IMAGE_SOURCES
+
+    OVERLAY_SCENE = obs.obs_data_get_string(settings, "Overlay_Scene")
+    IMAGE_GROUP_SOURCE = obs.obs_data_get_string(settings, "Image_Group_Source")
+    TEXT_GROUP_SOURCE = obs.obs_data_get_string(settings, "Text_Group_Source")
+
+    # Read Text Sources
+    TEXT_SOURCES = []
+    text_array = obs.obs_data_get_array(settings, "Text_Sources")
+
+    if text_array is not None:
+        for i in range(obs.obs_data_array_count(text_array)):
+            item = obs.obs_data_array_item(text_array, i)
+            TEXT_SOURCES.append(obs.obs_data_get_string(item, "value"))
+            obs.obs_data_release(item)
+
+        obs.obs_data_array_release(text_array)
+
+    # Read Image Sources
+    IMAGE_SOURCES = []
+    image_array = obs.obs_data_get_array(settings, "Image_Sources")
+
+    if image_array is not None:
+        for i in range(obs.obs_data_array_count(image_array)):
+            item = obs.obs_data_array_item(image_array, i)
+            IMAGE_SOURCES.append(obs.obs_data_get_string(item, "value"))
+            obs.obs_data_release(item)
+
+        obs.obs_data_array_release(image_array)
 
 def download_gacha_image(data):
     file_path = Path(__file__).resolve().parent / "Gacha Drops"
@@ -152,21 +208,33 @@ def script_unload():
 
 current_gacha = None
 
+def gacha_cooldown_end():
+    global gacha_on_cooldown
+    gacha_on_cooldown = False
+    obs.timer_remove(gacha_cooldown_end)
+
 def process_events():
     global current_gacha
+    global gacha_on_cooldown
 
     while not events.empty():
         event_type, data = events.get()
 
         if event_type == "gacha":
-            current_gacha = data
-            show_gacha(data["username"], data)
+            current_gacha = data 
+            gacha_pulls.put(data)
 
         elif event_type == "log":
             obs.script_log(obs.LOG_INFO, data)
 
         elif event_type == "error":
             obs.script_log(obs.LOG_ERROR, data)
+            
+    if not gacha_on_cooldown and not gacha_pulls.empty():
+        data = gacha_pulls.get()
+        show_gacha(data["username"], data)
+        gacha_on_cooldown = True
+        obs.timer_add(gacha_cooldown_end, gacha_cooldown)
 
 def listen_to_server():
     global obs_socket
@@ -177,7 +245,7 @@ def listen_to_server():
             "token": WS_SECRET
         }))
         
-        #Download all images on startup
+        # Download all images on startup
         ws.send(json.dumps({
             "type": "sync_images"
         }))
